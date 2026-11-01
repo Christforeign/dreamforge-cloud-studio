@@ -1,9 +1,9 @@
 // Christfare API layer. Every call targets the Node.js backend via fetch().
 // Until a backend is reachable, calls fall back to realistic mock data.
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api";
+const API_BASE = (import.meta.env['VITE_API_BASE'] as string | undefined) ?? "/api";
 
 async function call<T>(path: string, init: RequestInit | undefined, fallback: () => T): Promise<T> {
-  if (import.meta.env.VITE_API_BASE) {
+  if (import.meta.env['VITE_API_BASE']) {
     const res = await fetch(`${API_BASE}${path}`, {
       headers: { "Content-Type": "application/json" },
       ...init,
