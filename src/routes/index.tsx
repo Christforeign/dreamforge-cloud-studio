@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, Loader2, Search, X, Rocket, Bot, Sparkles, Zap } from "lucide-react";
 import { Nav } from "@/components/Nav";
 import { api, DOMAIN } from "@/lib/api";
+import { Checkout, type PlanId } from "@/components/Checkout";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const [name, setName] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ok" | "taken">("idle");
+  const [cart, setCart] = useState<PlanId | null>(null);
 
   async function check() {
     const n = name.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
@@ -67,6 +69,7 @@ function Landing() {
               {state === "ok" && (
                 <span className="inline-flex items-center gap-2 rounded-full bg-success/15 px-3 py-1 text-success">
                   <Check className="size-4" /> {name}.{DOMAIN} — Disponible pour 2$
+                  <button onClick={() => setCart("domain")} className="ml-1 rounded-full bg-gradient-brand px-3 py-0.5 text-xs text-primary-foreground">Acheter</button>
                 </span>
               )}
               {state === "taken" && (
@@ -95,29 +98,30 @@ function Landing() {
 
       <section id="tarifs" className="mx-auto max-w-4xl px-4 pb-28">
         <h2 className="text-center text-3xl font-bold">Tarifs simples</h2>
-        <p className="mt-2 text-center text-muted-foreground">Pas de plan gratuit, pas de surprise.</p>
+        <p className="mt-2 text-center text-muted-foreground">Hébergement : 3 jours d'essai gratuit, sans engagement.</p>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <Plan name="Starter" price="2$" period="une fois" features={["1 sous-domaine inclus", "Hébergement de base (512 Mo RAM)", "Déploiement ZIP / GitHub", "Accès basique au Builder IA"]} />
-          <Plan highlight name="Pro" price="5$" period="/mois" features={["3 sous-domaines", "2 Go RAM (Bots 24/7 & Jeux)", "Générations IA illimitées", "Base de données incluse"]} />
+          <Plan onPick={() => setCart("domain")} name="Domaine seul" price="2$" period="une fois" features={["1 nom de domaine", "Frais ICANN inclus", "Gestion DNS", "Sans hébergement"]} />
+          <Plan onPick={() => setCart("hosting")} highlight name="Domaine + Hébergement" price="5$" period="/mois" features={["3 jours gratuits", "1 nom de domaine inclus", "Hébergement limité (512 Mo RAM, 1 Go disque)", "Déploiement ZIP / GitHub", "SSL automatique"]} />
         </div>
       </section>
       <footer className="border-t py-8 text-center text-xs text-muted-foreground">© 2026 Christfare. Tous droits réservés.</footer>
+      {cart && <Checkout domain={`${name || "mon-projet"}.${DOMAIN}`} initialPlan={cart} onClose={() => setCart(null)} />}
     </div>
   );
 }
 
-function Plan({ name, price, period, features, highlight }: { name: string; price: string; period: string; features: string[]; highlight?: boolean }) {
+function Plan({ name, price, period, features, highlight, onPick }: { name: string; price: string; period: string; features: string[]; highlight?: boolean; onPick: () => void }) {
   return (
     <div className={`relative rounded-2xl border p-8 ${highlight ? "border-primary/60 bg-accent/40 shadow-glow" : "bg-card"}`}>
       {highlight && <span className="absolute -top-3 right-6 rounded-full bg-gradient-brand px-3 py-0.5 text-xs font-medium text-primary-foreground">Populaire</span>}
-      <h3 className="font-semibold">Pack {name}</h3>
+      <h3 className="font-semibold">{name}</h3>
       <p className="mt-4"><span className="text-5xl font-bold">{price}</span> <span className="text-muted-foreground">{period}</span></p>
       <ul className="mt-6 space-y-3 text-sm">
         {features.map((f) => <li key={f} className="flex gap-2"><Check className="size-4 shrink-0 text-success" />{f}</li>)}
       </ul>
-      <Link to="/dashboard" className={`mt-8 block rounded-lg py-2.5 text-center text-sm font-medium ${highlight ? "bg-gradient-brand text-primary-foreground" : "border hover:bg-secondary"}`}>
-        Choisir {name}
-      </Link>
+      <button onClick={onPick} className={`mt-8 block w-full rounded-lg py-2.5 text-center text-sm font-medium ${highlight ? "bg-gradient-brand text-primary-foreground" : "border hover:bg-secondary"}`}>
+        Choisir
+      </button>
     </div>
   );
 }
