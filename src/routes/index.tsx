@@ -105,22 +105,23 @@ function Landing() {
         </div>
       </section>
       <footer className="border-t py-8 text-center text-xs text-muted-foreground">© 2026 Christfare. Tous droits réservés.</footer>
+      {cart && <Checkout domain={`${name || "mon-projet"}.${DOMAIN}`} initialPlan={cart} onClose={() => setCart(null)} />}
     </div>
   );
 }
 
-function Plan({ name, price, period, features, highlight }: { name: string; price: string; period: string; features: string[]; highlight?: boolean }) {
+function Plan({ name, price, period, features, highlight, onPick }: { name: string; price: string; period: string; features: string[]; highlight?: boolean; onPick: () => void }) {
   return (
     <div className={`relative rounded-2xl border p-8 ${highlight ? "border-primary/60 bg-accent/40 shadow-glow" : "bg-card"}`}>
       {highlight && <span className="absolute -top-3 right-6 rounded-full bg-gradient-brand px-3 py-0.5 text-xs font-medium text-primary-foreground">Populaire</span>}
-      <h3 className="font-semibold">Pack {name}</h3>
+      <h3 className="font-semibold">{name}</h3>
       <p className="mt-4"><span className="text-5xl font-bold">{price}</span> <span className="text-muted-foreground">{period}</span></p>
       <ul className="mt-6 space-y-3 text-sm">
         {features.map((f) => <li key={f} className="flex gap-2"><Check className="size-4 shrink-0 text-success" />{f}</li>)}
       </ul>
-      <Link to="/dashboard" className={`mt-8 block rounded-lg py-2.5 text-center text-sm font-medium ${highlight ? "bg-gradient-brand text-primary-foreground" : "border hover:bg-secondary"}`}>
-        Choisir {name}
-      </Link>
+      <button onClick={onPick} className={`mt-8 block w-full rounded-lg py-2.5 text-center text-sm font-medium ${highlight ? "bg-gradient-brand text-primary-foreground" : "border hover:bg-secondary"}`}>
+        Choisir
+      </button>
     </div>
   );
 }
