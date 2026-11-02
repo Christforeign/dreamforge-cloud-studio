@@ -27,7 +27,7 @@ export function Checkout({ domain, initialPlan = "domain", onClose }: { domain: 
   const [done, setDone] = useState(false);
 
   const subtotal = LIST_PRICE;
-  const promoOff = promo ? DOMAIN_PRICE * PROMOS[promo] : 0;
+  const promoOff = promo ? DOMAIN_PRICE * (PROMOS[promo] ?? 0) : 0;
   const savings = LIST_PRICE - DOMAIN_PRICE + promoOff;
   const total = subtotal - savings + ICANN;
 
@@ -100,7 +100,7 @@ export function Checkout({ domain, initialPlan = "domain", onClose }: { domain: 
               {!showPromo ? (
                 <button onClick={() => setShowPromo(true)} className="inline-flex items-center gap-1 text-primary hover:underline"><Tag className="size-4" /> Ajouter un code promo</button>
               ) : promo ? (
-                <p className="text-success">Code {promo} appliqué (-{PROMOS[promo] * 100}%)</p>
+                <p className="text-success">Code {promo} appliqué (-{(PROMOS[promo] ?? 0) * 100}%)</p>
               ) : (
                 <div>
                   <div className="flex gap-2">
