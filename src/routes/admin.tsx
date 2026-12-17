@@ -7,10 +7,10 @@ import { api, DOMAIN } from "@/lib/api";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Administration — Christfare" },
-      { name: "description", content: "Panneau d'administration Christfare." },
+      { title: "Administration — 1hub" },
+      { name: "description", content: "Panneau d'administration 1hub." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Administration — Christfare" },
+      { property: "og:title", content: "Administration — 1hub" },
       { property: "og:description", content: "Panneau d'administration privé." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -23,7 +23,7 @@ type Client = { email: string; plan: string; subdomains: string[] };
 
 function Admin() {
   const [clients, setClients] = useState<Client[] | null>(null);
-  const [prompt, setPrompt] = useState("Tu es l'assistant Christfare. Génère du code propre, moderne et sécurisé. Refuse tout contenu illégal ou malveillant.");
+  const [prompt, setPrompt] = useState("Tu es l'assistant 1hub. Génère du code propre, moderne et sécurisé. Refuse tout contenu illégal ou malveillant.");
   const [words, setWords] = useState(["phishing", "malware", "crack", "ddos"]);
   const [word, setWord] = useState("");
   const [infra, setInfra] = useState([""]);

@@ -1,4 +1,4 @@
-// Christfare API layer. Every call targets the Node.js backend via fetch().
+// 1hub API layer. Every call targets the Node.js backend via fetch().
 // Until a backend is reachable, calls fall back to realistic mock data.
 const API_BASE = (import.meta.env['VITE_API_BASE'] as string | undefined) ?? "/api";
 
@@ -15,8 +15,20 @@ async function call<T>(path: string, init: RequestInit | undefined, fallback: ()
   return fallback();
 }
 
-export const DOMAIN = "christfare.com";
-const TAKEN = ["www", "admin", "api", "app", "mail", "test", "demo"];
+export const DOMAIN = "1hub.site";
+export const BACKEND_READY = Boolean(import.meta.env['VITE_API_BASE']);
+const RESERVED = ["www", "admin", "api", "app", "mail", "dashboard", "studio"];
+export function isValidSubdomain(name: string) {
+  return name.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name) && !RESERVED.includes(name);
+}
+export function checkoutTotal(plan: "domain" | "hosting", discount = 0) {
+  const price = plan === "hosting" ? 5 : 2;
+  return Math.round(price * (1 - Math.max(0, Math.min(1, discount))) * 100) / 100;
+}
+export type PublicSite = { name: string; subdomain: string; status: "online" | "stopped" };
+export function visiblePublicSites(sites: PublicSite[]) {
+  return sites.filter((site) => site.status === "online" && isValidSubdomain(site.subdomain));
+}
 
 export type Project = {
   id: string;
@@ -29,11 +41,12 @@ export type Project = {
 };
 
 export const api = {
-  checkSubdomain: (name: string) =>
-    call(`/subdomains/check?name=${encodeURIComponent(name)}`, undefined, () => ({
-      available: !TAKEN.includes(name),
-      price: 2,
-    })),
+  checkSubdomain: async (name: string): Promise<{ available: boolean; price: number }> => {
+    if (!isValidSubdomain(name)) throw new Error("Nom invalide");
+    if (!BACKEND_READY) throw new Error("Vérification bientôt disponible");
+    return call(`/subdomains/check?name=${encodeURIComponent(name)}`, undefined, () => { throw new Error("Service indisponible"); });
+  },
+  publicSites: () => call<PublicSite[]>("/sites/public", undefined, () => []),
   listProjects: () =>
     call<Project[]>("/projects", undefined, () => [
       { id: "1", name: "Portfolio", subdomain: "monprojet", type: "web", status: "online", ramUsed: 320, ramMax: 512 },
@@ -65,6 +78,6 @@ body{margin:0;font-family:system-ui;background:#0b0b12;color:#eee}
 h1{font-size:40px;margin:0 0 12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:32px}
 .c{background:#161622;border:1px solid #2a2a3a;border-radius:12px;padding:20px}
 button{background:#fff;color:#111;border:0;padding:12px 22px;border-radius:999px;font-weight:600}
-</style></head><body><div class="h"><h1>${title.replace(/</g, "")}</h1><p>Généré par Christfare AI</p><button>Commencer</button></div>
+</style></head><body><div class="h"><h1>${title.replace(/</g, "")}</h1><p>Généré par 1hub AI</p><button>Commencer</button></div>
 <div class="g"><div class="c"><h3>Rapide</h3><p>Déployé en 30 secondes.</p></div><div class="c"><h3>Sécurisé</h3><p>SSL automatique.</p></div><div class="c"><h3>Évolutif</h3><p>Montez en puissance à tout moment.</p></div></div></body></html>`;
 }

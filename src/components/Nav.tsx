@@ -15,7 +15,7 @@ export function Nav() {
           <span className="grid size-7 place-items-center rounded-md bg-gradient-brand shadow-glow">
             <Cloud className="size-4 text-primary-foreground" />
           </span>
-          Christfare
+          1hub
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           {links.map((l) => (
